@@ -1,0 +1,33 @@
+name: OpenListTvOSSmoke
+options:
+  bundleIdPrefix: cc.ronniewong.openlist
+  deploymentTarget:
+    tvOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  OpenListTvOSSmoke:
+    type: application
+    platform: tvOS
+    sources:
+      - path: Sources
+    dependencies:
+      - framework: ../../artifacts/Openlistlib.xcframework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cc.ronniewong.openlist.tvossmoke
+        PRODUCT_NAME: OpenListTvOSSmoke
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Sources/Info.plist
+        TVOS_DEPLOYMENT_TARGET: "18.0"
+    preBuildScripts:
+      - name: Require Openlistlib XCFramework
+        basedOnDependencyAnalysis: false
+        script: |
+          framework="${SRCROOT}/../../artifacts/Openlistlib.xcframework"
+          if [ ! -d "$framework" ]; then
+            echo "missing canonical artifact: $framework" >&2
+            exit 1
+          fi

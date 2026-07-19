@@ -46,6 +46,13 @@ gomobile 生成的精確 local replacements。
 以非零狀態結束；它不會切換版本、重試其他來源、呼叫 `gomobile init`，或產生看似
 有效的替代產物。
 
+## tvOS runtime smoke app
+
+[`Samples/OpenListTvOSSmoke`](Samples/OpenListTvOSSmoke) 是獨立的 SwiftUI
+tvOS app，直接連結本倉庫的 canonical artifact。它驗證 ObjC module import、
+`Init`／callback、HTTP lifecycle、`/api/public/settings` 與 shutdown；它不修改或
+依賴 Syncnext。詳見 sample 的 README。
+
 ## 非目標
 
 - 不遷移 Syncnext UI 至 Flutter，亦不連結或測試 Syncnext。
