@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "openlist_core": {
+    "repository": "https://github.com/OpenListTeam/OpenList.git",
+    "tag": "v4.2.3",
+    "commit": "a92d59d35c6c24930fba95a24e10d949480efe67"
+  },
+  "frontend": {
+    "release_tag": "v4.2.3",
+    "asset": "openlist-frontend-dist-v4.2.3.tar.gz",
+    "url": "https://github.com/OpenListTeam/OpenList-Frontend/releases/download/v4.2.3/openlist-frontend-dist-v4.2.3.tar.gz",
+    "sha256": "9cb7683c221376194bc8a299d4d091c882348c3b314dd66acf71278189ee8889"
+  },
+  "mobile_wrapper": {
+    "repository": "https://github.com/OpenListTeam/OpenList-Mobile.git",
+    "commit": "04f7dbbcd03dbf440750c9a7cb83c12b26a338f2",
+    "source_path": "openlist-lib/openlistlib",
+    "files": {
+      "openlistlib/settings.go": "0d6dcb4f702af137a494eae1e472dfe6f93da651dd723a52255e41b0fb7952dc",
+      "openlistlib/server.go": "e09a9e14145f2f9182da8ce8e484b2c21cf94023c6fadd3e18b0c2206575ecb0",
+      "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
+    }
+  },
+  "gomobile_tvos": {
+    "repository": "https://github.com/netbirdio/gomobile-tvos-fork.git",
+    "commit": "a56582c0e7c97feda06c4f8a74995129e6b3f89a",
+    "patch": "patches/netbird-gomobile-tvos-fork-gowork-off.patch",
+    "patch_sha256": "d873880479b1c3812f060ab99d14eb9bf24750e575404e6d05545c5412e3b5bf"
+  },
+  "build": {
+    "go_toolchain": "go1.26.4",
+    "minimum_tvos": "18.0",
+    "targets": [
+      "tvos/arm64",
+      "tvossimulator/arm64"
+    ]
+  }
+}

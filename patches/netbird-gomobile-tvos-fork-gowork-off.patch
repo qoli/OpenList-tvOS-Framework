@@ -1,0 +1,14 @@
+diff --git a/cmd/gomobile-netbird/bind_iosapp.go b/cmd/gomobile-netbird/bind_iosapp.go
+--- a/cmd/gomobile-netbird/bind_iosapp.go
++++ b/cmd/gomobile-netbird/bind_iosapp.go
+@@ -115,6 +115,10 @@ func runBindApple(targets []targetInfo, pkgs []*packages.Package, name, title
+ 			// Add the generated packages to GOPATH for reverse bindings.
+ 			gopath := fmt.Sprintf("GOPATH=%s%c%s", outDir, filepath.ListSeparator, goEnv("GOPATH"))
+ 			env = append(env, gopath)
++
++			// The generated module has its own go.mod with local replacements.
++			// It must not inherit the outer workspace, which does not include it.
++			env = append(env, "GOWORK=off")
+ 
+ 			// Run `go mod tidy` to force to create go.sum.
+ 			// Without go.sum, `go build` fails as of Go 1.16.

@@ -3,6 +3,7 @@
 
 # Local toolchain and build products
 .build/
+.toolchain/
 artifacts/
 DerivedData/
 *.xcframework/

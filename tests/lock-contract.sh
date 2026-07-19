@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+temporary_dir=$(mktemp -d)
+trap 'rm -rf "$temporary_dir"' EXIT
+
+"$root_dir/scripts/check-lock.sh" >/dev/null
+
+invalid_lock="$temporary_dir/invalid-lock.json"
+jq '.build.targets = ["tvos/arm64"]' "$root_dir/sources.lock.json" > "$invalid_lock"
+if OPENLIST_TVOS_LOCK_FILE="$invalid_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
+  printf 'expected lock validation to reject a missing simulator target\n' >&2
+  exit 1
+fi
+grep -q 'unexpected target set' "$temporary_dir/output"
+
+invalid_wrapper_lock="$temporary_dir/invalid-wrapper-lock.json"
+jq '.mobile_wrapper.files["openlistlib/server.go"] = "0000000000000000000000000000000000000000000000000000000000000000"' "$root_dir/sources.lock.json" > "$invalid_wrapper_lock"
+if OPENLIST_TVOS_LOCK_FILE="$invalid_wrapper_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
+  printf 'expected lock validation to reject a wrapper digest mismatch\n' >&2
+  exit 1
+fi
+grep -q 'wrapper digest mismatch' "$temporary_dir/output"
+
+if rg -n 'GetOutboundIP|localhost' "$root_dir/wrapper/openlistlib" >/dev/null; then
+  printf 'wrapper must not contain the legacy outbound-IP fallback\n' >&2
+  exit 1
+fi
+
+printf 'lock and no-fallback contract tests passed\n'

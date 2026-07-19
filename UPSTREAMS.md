@@ -1,8 +1,8 @@
 # Upstream provenance
 
-This repository does not yet vendor upstream source code or publish a binary.
-The following references are the intended, pinned inputs for the first build
-qualification.
+This repository does not vendor OpenList core or frontend source code and does
+not publish a binary. The following are the locked inputs for local build
+qualification; see `sources.lock.json` for canonical URLs and digests.
 
 | Role | Source | Initial pin |
 | --- | --- | --- |
@@ -10,6 +10,11 @@ qualification.
 | Mobile wrapper reference | `OpenListTeam/OpenList-Mobile` | `04f7dbbcd03dbf440750c9a7cb83c12b26a338f2` |
 | tvOS gomobile binder | `netbirdio/gomobile-tvos-fork` | `a56582c0e7c97feda06c4f8a74995129e6b3f89a` |
 
-Every published XCFramework must record these pins plus Go, Xcode and SDK
-versions. A failed or unverified dependency qualification must fail the build;
-no substitute core or reduced dependency graph may be published.
+The tracked `wrapper/openlistlib` directory is a deliberately reduced,
+AGPL-licensed derivative of the OpenList-Mobile wrapper. It preserves only
+configuration, lifecycle and log/event interfaces needed to bind OpenList. It
+does not preserve the legacy outbound-IP helper or its `localhost` fallback.
+
+Every produced XCFramework records these pins plus Go, Xcode and SDK versions.
+A failed or unverified dependency qualification fails the build; no substitute
+core, proxy source or reduced dependency graph may be published.
