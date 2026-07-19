@@ -11,6 +11,8 @@ struct ContentView: View {
                 .font(.title3)
             Text("HTTP endpoint: 127.0.0.1:\(coordinator.httpPort)")
                 .font(.title3)
+            Text("Test admin: \(coordinator.testAdminUsername) / \(coordinator.testAdminPassword)")
+                .font(.title3)
             Text(coordinator.status)
                 .foregroundStyle(coordinator.phase == .failed ? .red : .primary)
 
@@ -22,6 +24,11 @@ struct ContentView: View {
 
                 Button("Probe public settings") {
                     coordinator.probePublicSettings()
+                }
+                .disabled(coordinator.phase != .running)
+
+                Button("Probe admin login") {
+                    coordinator.probeAdminLogin()
                 }
                 .disabled(coordinator.phase != .running)
 

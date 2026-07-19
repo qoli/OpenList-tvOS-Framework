@@ -17,6 +17,8 @@ final class OpenListCoordinator: ObservableObject {
     @Published private(set) var logLines: [String] = []
 
     let httpPort = 5244
+    let testAdminUsername = "admin"
+    let testAdminPassword = "admin"
 
     private let eventSink = EventSink()
     private let logSink = LogSink()
@@ -74,9 +76,27 @@ final class OpenListCoordinator: ObservableObject {
                 return
             }
 
+            var usernameError: NSError?
+            let adminUsername = OpenlistlibGetAdminUsername(&usernameError)
+            if let usernameError {
+                fail("OpenlistlibGetAdminUsername failed: \(usernameError.localizedDescription)")
+                return
+            }
+            guard adminUsername == testAdminUsername else {
+                fail("unexpected initialized admin username: \(adminUsername)")
+                return
+            }
+
+            var passwordError: NSError?
+            guard OpenlistlibSetAdminPassword(testAdminPassword, &passwordError) else {
+                fail("OpenlistlibSetAdminPassword failed: \(passwordError?.localizedDescription ?? "no NSError returned")")
+                return
+            }
+
             phase = .starting
-            status = "Init succeeded. Waiting for the HTTP endpoint on port \(httpPort)."
+            status = "Init succeeded. Test account admin / admin is configured; waiting for port \(httpPort)."
             appendLog("configured data directory: \(directory.path)")
+            appendLog("configured test admin credentials: \(testAdminUsername) / \(testAdminPassword)")
             OpenlistlibStart()
             Task { [weak self] in
                 await self?.awaitHTTPStart()
@@ -93,6 +113,16 @@ final class OpenListCoordinator: ObservableObject {
         }
         Task { [weak self] in
             await self?.probePublicSettingsEndpoint()
+        }
+    }
+
+    func probeAdminLogin() {
+        guard phase == .running else {
+            fail("cannot probe admin login while \(phase.rawValue)")
+            return
+        }
+        Task { [weak self] in
+            await self?.probeAdminLoginEndpoint()
         }
     }
 
@@ -151,8 +181,55 @@ final class OpenListCoordinator: ObservableObject {
             }
             status = "PASS: HTTP port \(httpPort) and /api/public/settings are available."
             appendLog("public-settings probe on port \(httpPort) returned HTTP 200")
+            await probeAdminLoginEndpoint()
         } catch {
             fail("public-settings probe failed: \(error.localizedDescription)")
+        }
+    }
+
+    private func probeAdminLoginEndpoint() async {
+        guard let url = URL(string: "http://127.0.0.1:\(httpPort)/api/auth/login") else {
+            fail("invalid canonical admin-login URL")
+            return
+        }
+
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: [
+                "username": testAdminUsername,
+                "password": testAdminPassword
+            ])
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                fail("admin-login probe returned a non-HTTP response")
+                return
+            }
+            guard http.statusCode == 200 else {
+                fail("admin-login probe returned HTTP \(http.statusCode)")
+                return
+            }
+            guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                fail("admin-login probe returned non-object JSON")
+                return
+            }
+            guard let code = object["code"] as? Int, code == 200 else {
+                fail("admin-login probe returned OpenList code \(String(describing: object["code"]))")
+                return
+            }
+            guard let loginData = object["data"] as? [String: Any],
+                  let token = loginData["token"] as? String,
+                  !token.isEmpty else {
+                fail("admin-login probe returned no token")
+                return
+            }
+
+            status = "PASS: admin / admin login returned a token on port \(httpPort)."
+            appendLog("admin-login probe returned a non-empty token")
+        } catch {
+            fail("admin-login probe failed: \(error.localizedDescription)")
         }
     }
 

@@ -25,15 +25,30 @@ open Samples/OpenListTvOSSmoke/OpenListTvOSSmoke.xcodeproj
 
 Choose an Apple TV simulator or a connected tvOS device, then run the app.
 
+## Test credentials
+
+After `OpenlistlibInit` succeeds, before `OpenlistlibStart`, the sample
+explicitly confirms the initialized administrator username is `admin` and sets
+its password to `admin`. It displays those credentials and verifies a real
+`POST /api/auth/login` response returns a non-empty token.
+
+This is test-only behavior, not a production authentication policy. OpenList's
+HTTP server can be reachable from the device network; use a simulator or an
+isolated test network and never reuse this sample's `admin / admin` account in
+a deployed service.
+
 ## Acceptance sequence
 
 1. Press **Prepare + Start**. `OpenlistlibInit` must succeed and the HTTP
    endpoint must become running within 10 seconds.
 2. The app automatically probes `http://127.0.0.1:5244/api/public/settings`.
    It requires HTTP 200 and an object JSON response.
-3. Press **Shutdown**. The app requires both `IsRunning("http") == false` and
+3. The app automatically verifies `admin / admin` with
+   `POST /api/auth/login`. It requires OpenList code `200` and a non-empty
+   token. **Probe admin login** repeats this check on demand.
+4. Press **Shutdown**. The app requires both `IsRunning("http") == false` and
    the `onShutdown("http")` callback within 5 seconds.
-4. Press **Prepare + Start** again after a successful shutdown to exercise the
+5. Press **Prepare + Start** again after a successful shutdown to exercise the
    same persistent data directory and the wrapper's hook re-registration.
 
 Any missing artifact, Init error, endpoint-start callback, bad HTTP response,

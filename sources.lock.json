@@ -16,7 +16,7 @@
     "commit": "04f7dbbcd03dbf440750c9a7cb83c12b26a338f2",
     "source_path": "openlist-lib/openlistlib",
     "files": {
-      "openlistlib/settings.go": "0d6dcb4f702af137a494eae1e472dfe6f93da651dd723a52255e41b0fb7952dc",
+      "openlistlib/settings.go": "6ab5bd99f61c97fc11440b68dd3a30ada0263b26a8481c39c4c26caed498fa95",
       "openlistlib/server.go": "e09a9e14145f2f9182da8ce8e484b2c21cf94023c6fadd3e18b0c2206575ecb0",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }

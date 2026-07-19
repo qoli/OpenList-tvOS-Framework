@@ -50,8 +50,9 @@ gomobile 生成的精確 local replacements。
 
 [`Samples/OpenListTvOSSmoke`](Samples/OpenListTvOSSmoke) 是獨立的 SwiftUI
 tvOS app，直接連結本倉庫的 canonical artifact。它驗證 ObjC module import、
-`Init`／callback、HTTP lifecycle、`/api/public/settings` 與 shutdown；它不修改或
-依賴 Syncnext。詳見 sample 的 README。
+`Init`／callback、HTTP lifecycle、`/api/public/settings`、`admin / admin` 的真實
+login 與 shutdown；它不修改或依賴 Syncnext。此帳密僅供隔離測試，詳見 sample 的
+README。
 
 ## 非目標
 
