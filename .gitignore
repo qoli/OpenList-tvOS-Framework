@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Local toolchain and build products
+.build/
+artifacts/
+DerivedData/
+*.xcframework/
+*.zip
+*.log
+
+# Local dependency/work directories
+vendor/
+upstream-cache/
