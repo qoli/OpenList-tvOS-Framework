@@ -16,6 +16,8 @@ final class OpenListCoordinator: ObservableObject {
     @Published private(set) var status = "Framework loaded. Configure and start OpenList."
     @Published private(set) var logLines: [String] = []
 
+    let httpPort = 5244
+
     private let eventSink = EventSink()
     private let logSink = LogSink()
     private var shutdownTargets = Set<String>()
@@ -73,7 +75,7 @@ final class OpenListCoordinator: ObservableObject {
             }
 
             phase = .starting
-            status = "Init succeeded. Waiting for the HTTP endpoint."
+            status = "Init succeeded. Waiting for the HTTP endpoint on port \(httpPort)."
             appendLog("configured data directory: \(directory.path)")
             OpenlistlibStart()
             Task { [weak self] in
@@ -114,7 +116,7 @@ final class OpenListCoordinator: ObservableObject {
             }
             if OpenlistlibIsRunning("http") {
                 phase = .running
-                status = "HTTP endpoint is running. Probing /api/public/settings."
+                status = "HTTP endpoint on port \(httpPort) is running. Probing /api/public/settings."
                 await probePublicSettingsEndpoint()
                 return
             }
@@ -128,7 +130,7 @@ final class OpenListCoordinator: ObservableObject {
     }
 
     private func probePublicSettingsEndpoint() async {
-        guard let url = URL(string: "http://127.0.0.1:5244/api/public/settings") else {
+        guard let url = URL(string: "http://127.0.0.1:\(httpPort)/api/public/settings") else {
             fail("invalid canonical public-settings URL")
             return
         }
@@ -147,8 +149,8 @@ final class OpenListCoordinator: ObservableObject {
                 fail("public-settings probe returned non-object JSON")
                 return
             }
-            status = "PASS: HTTP endpoint and /api/public/settings are available."
-            appendLog("public-settings probe returned HTTP 200")
+            status = "PASS: HTTP port \(httpPort) and /api/public/settings are available."
+            appendLog("public-settings probe on port \(httpPort) returned HTTP 200")
         } catch {
             fail("public-settings probe failed: \(error.localizedDescription)")
         }

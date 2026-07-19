@@ -9,6 +9,8 @@ struct ContentView: View {
                 .font(.largeTitle)
             Text("Phase: \(coordinator.phase.rawValue)")
                 .font(.title3)
+            Text("HTTP endpoint: 127.0.0.1:\(coordinator.httpPort)")
+                .font(.title3)
             Text(coordinator.status)
                 .foregroundStyle(coordinator.phase == .failed ? .red : .primary)
 

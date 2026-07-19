@@ -1,5 +1,6 @@
 # macOS
 .DS_Store
+**/xcuserdata/
 
 # Local toolchain and build products
 .build/
