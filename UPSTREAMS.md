@@ -13,7 +13,10 @@ qualification; see `sources.lock.json` for canonical URLs and digests.
 The tracked `wrapper/openlistlib` directory is a deliberately reduced,
 AGPL-licensed derivative of the OpenList-Mobile wrapper. It preserves only
 configuration, lifecycle and log/event interfaces needed to bind OpenList. It
-does not preserve the legacy outbound-IP helper or its `localhost` fallback.
+also explicitly links OpenList's complete storage-driver registry because the
+mobile wrapper invokes `bootstrap` directly instead of the normal `cmd`
+entrypoint. It does not preserve the legacy outbound-IP helper or its
+`localhost` fallback.
 
 Every produced XCFramework records these pins plus Go, Xcode and SDK versions.
 A failed or unverified dependency qualification fails the build; no substitute

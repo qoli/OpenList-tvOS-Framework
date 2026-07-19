@@ -15,6 +15,14 @@ if OPENLIST_TVOS_LOCK_FILE="$invalid_lock" "$root_dir/scripts/check-lock.sh" >"$
 fi
 grep -q 'unexpected target set' "$temporary_dir/output"
 
+invalid_tags_lock="$temporary_dir/invalid-tags-lock.json"
+jq '.build.go_tags = ["mobile"]' "$root_dir/sources.lock.json" > "$invalid_tags_lock"
+if OPENLIST_TVOS_LOCK_FILE="$invalid_tags_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
+  printf 'expected lock validation to reject missing netgo tag\n' >&2
+  exit 1
+fi
+grep -q 'unexpected Go build tags' "$temporary_dir/output"
+
 invalid_wrapper_lock="$temporary_dir/invalid-wrapper-lock.json"
 jq '.mobile_wrapper.files["openlistlib/server.go"] = "0000000000000000000000000000000000000000000000000000000000000000"' "$root_dir/sources.lock.json" > "$invalid_wrapper_lock"
 if OPENLIST_TVOS_LOCK_FILE="$invalid_wrapper_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
@@ -28,4 +36,9 @@ if rg -n 'GetOutboundIP|localhost' "$root_dir/wrapper/openlistlib" >/dev/null; t
   exit 1
 fi
 
-printf 'lock and no-fallback contract tests passed\n'
+if ! rg -q '^\s*_ "github.com/OpenListTeam/OpenList/v4/drivers"$' "$root_dir/wrapper/openlistlib/server.go"; then
+  printf 'wrapper must link the complete OpenList storage-driver registry\n' >&2
+  exit 1
+fi
+
+printf 'lock, driver-registry, and no-fallback contract tests passed\n'

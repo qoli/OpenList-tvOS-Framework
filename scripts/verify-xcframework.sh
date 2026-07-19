@@ -34,6 +34,7 @@ device_id=$(jq -er '.[] | select(.SupportedPlatform == "tvos" and ((.SupportedPl
 simulator_id=$(jq -er '.[] | select(.SupportedPlatform == "tvos" and .SupportedPlatformVariant == "simulator" and .SupportedArchitectures == ["arm64"]) | .LibraryIdentifier' <<<"$libraries_json") || verify_fail "missing tvOS arm64 simulator slice"
 
 minimum_tvos=$(jq -er '.build.minimum_tvos' "$lock_file")
+go_tags=$(jq -er '.build.go_tags | join(",")' "$lock_file")
 for target in "device:$device_id:arm64-apple-tvos${minimum_tvos}:appletvos:TVOS" "simulator:$simulator_id:arm64-apple-tvos${minimum_tvos}-simulator:appletvsimulator:TVOSSIMULATOR"; do
   IFS=: read -r name library_id clang_target sdk platform_name <<<"$target"
   framework_dir="$artifact_dir/$library_id/Openlistlib.framework"
@@ -70,7 +71,7 @@ jq -n \
   --arg xcode_version "$(xcodebuild -version | tr '\n' ';' | sed 's/;$//')" \
   --arg appletvos_sdk "$(xcrun --sdk appletvos --show-sdk-version)" \
   --arg appletvsimulator_sdk "$(xcrun --sdk appletvsimulator --show-sdk-version)" \
-  --arg build_command "gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion=$minimum_tvos -tags=mobile -o artifacts/Openlistlib.xcframework ./openlistlib" \
+  --arg build_command "gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion=$minimum_tvos -tags=$go_tags -o artifacts/Openlistlib.xcframework ./openlistlib" \
   --argjson sources "$(jq '{openlist_core, frontend, mobile_wrapper, gomobile_tvos, build}' "$lock_file")" \
   --argjson libraries "$libraries_json" \
   '{schema_version: 1, built_at: $built_at, artifact: $artifact, artifact_sha256: $artifact_sha256, source_lock_sha256: $source_lock_sha256, toolchain: {go: $go_version, xcode: $xcode_version, appletvos_sdk: $appletvos_sdk, appletvsimulator_sdk: $appletvsimulator_sdk}, command: $build_command, sources: $sources, available_libraries: $libraries}' > "$provenance_file"

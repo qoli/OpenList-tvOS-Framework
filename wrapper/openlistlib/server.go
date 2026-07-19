@@ -7,6 +7,9 @@ import (
 	"errors"
 	"time"
 
+	// The wrapper invokes bootstrap directly, so it must link the normal cmd
+	// entrypoint's complete storage-driver registry itself.
+	_ "github.com/OpenListTeam/OpenList/v4/drivers"
 	"github.com/OpenListTeam/OpenList/v4/internal/bootstrap"
 	"github.com/OpenListTeam/OpenList/v4/openlistlib/internal"
 	"github.com/OpenListTeam/OpenList/v4/pkg/utils"

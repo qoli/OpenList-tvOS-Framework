@@ -16,8 +16,9 @@
     "commit": "04f7dbbcd03dbf440750c9a7cb83c12b26a338f2",
     "source_path": "openlist-lib/openlistlib",
     "files": {
+      "openlistlib/driver_registry_test.go": "e055ec1ba38b16c85cbeecd2ea262928881a4459f9cffe8bbc334d46ec87b40c",
       "openlistlib/settings.go": "6ab5bd99f61c97fc11440b68dd3a30ada0263b26a8481c39c4c26caed498fa95",
-      "openlistlib/server.go": "e09a9e14145f2f9182da8ce8e484b2c21cf94023c6fadd3e18b0c2206575ecb0",
+      "openlistlib/server.go": "ba9814ca3f8969d4d3b8489ab8419cffa6680035d17b522915802cbb0428a535",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }
   },
@@ -30,6 +31,10 @@
   "build": {
     "go_toolchain": "go1.26.4",
     "minimum_tvos": "18.0",
+    "go_tags": [
+      "mobile",
+      "netgo"
+    ],
     "targets": [
       "tvos/arm64",
       "tvossimulator/arm64"

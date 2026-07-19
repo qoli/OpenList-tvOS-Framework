@@ -11,6 +11,10 @@
 Apple Silicon simulator slices 可重現。本倉庫目前只驗證 framework 產物；不會
 修改、連結或啟動 Syncnext。
 
+wrapper 會明確載入 OpenList 完整 storage-driver registry；tvOS build 以
+`mobile,netgo` tags 編譯，不縮減可選 storage 類型，並避開 tvOS 不提供的 cgo
+DNS resolver symbols。
+
 ## 固定來源契約
 
 - Core：OpenList `v4.2.3` / `a92d59d35c6c24930fba95a24e10d949480efe67`。
