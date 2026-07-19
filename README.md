@@ -28,9 +28,56 @@ DNS resolver symbols。
 
 完整可機器讀取的契約在 [sources.lock.json](sources.lock.json)。
 
-## 本地驗證
+## 建置 XCFramework
 
-在 macOS 並安裝 Xcode 後執行：
+### 前置條件
+
+使用 macOS，並確定下列命令可用：
+
+- Xcode 26.4（含 tvOS 與 tvOS Simulator SDK）及 command-line tools：`xcodebuild`、
+  `xcrun`、`lipo`、`ar`、`plutil`。
+- Git、curl、tar、`shasum`；macOS 已內建。
+- Go 命令與 `jq`。例如使用 Homebrew：
+
+  ```sh
+  brew install go jq
+  ```
+
+建置機需要可連線至 GitHub 和 Go module proxy，因為流程會下載鎖定的 OpenList
+source、frontend asset、gomobile fork 及 Go dependencies。無需自行安裝或初始化
+`gomobile`／`gobind`：腳本會在本專案的忽略目錄內安裝鎖定 commit 的版本。
+
+### 快速開始
+
+```sh
+git clone https://github.com/qoli/OpenList-tvOS-Framework.git
+cd OpenList-tvOS-Framework
+./scripts/run-qualification.sh
+```
+
+建置腳本會要求並使用 `go1.26.4`。若本機 Go 支援 toolchain auto-download，會自動
+取得該精確版本；否則請先安裝可執行 `go1.26.4` toolchain 的 Go 發行版。
+
+成功後的可消費產物為：
+
+```text
+artifacts/Openlistlib.xcframework
+artifacts/provenance.json
+```
+
+`Openlistlib.xcframework` 僅包含這兩個 slices：
+
+- tvOS device：arm64
+- tvOS Simulator（Apple Silicon）：arm64
+
+`provenance.json` 記錄本次使用的 sources、工具版本、完整建置命令、slice 驗證結果
+與 artifact SHA-256。它與 XCFramework 都是本地產物，預設不會被 Git 追蹤。
+
+### 流程與失敗處理
+
+`run-qualification.sh` 依序驗證 lock、materialize 固定來源、安裝私有 toolchain、
+以 `mobile,netgo` bind，然後檢查 XCFramework 的 platforms、最低 tvOS 版本、架構、
+module map 與 public headers。
 
 ```sh
 ./scripts/run-qualification.sh
@@ -49,6 +96,10 @@ gomobile 生成的精確 local replacements。
 若任何 pin、digest、工具版本、module metadata 或 tvOS slice 不符合契約，命令會
 以非零狀態結束；它不會切換版本、重試其他來源、呼叫 `gomobile init`，或產生看似
 有效的替代產物。
+
+建置失敗時，先閱讀 `artifacts/build.log`；修正本機前置條件或網路問題後，直接重跑
+相同命令。不要手動修改 `.build/`、`.toolchain/` 或 `artifacts/` 內的中間檔案；它們
+都會在下一次建置被重新產生。
 
 ## tvOS runtime smoke app
 
