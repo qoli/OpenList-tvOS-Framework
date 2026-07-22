@@ -43,7 +43,7 @@ for target in "device:$device_id:arm64-apple-tvos${minimum_tvos}:appletvos:TVOS"
   [[ -f "$binary" ]] || verify_fail "$name binary is missing: $binary"
   [[ -f "$module_map" ]] || verify_fail "$name module map is missing: $module_map"
   [[ -d "$framework_dir/Headers" ]] || verify_fail "$name public headers are missing"
-  grep -Eq 'module[[:space:]]+"?Openlistlib"?' "$module_map" || verify_fail "$name module map does not declare Openlistlib"
+  "$root_dir/scripts/verify-module-map-name.sh" "$module_map" || verify_fail "$name module map does not declare the exact Openlistlib module"
   [[ $(lipo -archs "$binary") == "arm64" ]] || verify_fail "$name binary has unexpected architectures"
   slice_temp=$(mktemp -d "${TMPDIR:-/tmp}/openlist-tvos-verify.XXXXXX") || verify_fail "cannot create $name inspection directory"
   thin_archive="$slice_temp/Openlistlib.a"
@@ -65,7 +65,8 @@ mkdir -p "$(dirname "$provenance_file")"
 jq -n \
   --arg built_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
   --arg artifact "$(basename "$artifact_dir")" \
-  --arg artifact_sha256 "$(find "$artifact_dir" -type f -exec shasum -a 256 {} + | LC_ALL=C sort | shasum -a 256 | awk '{print $1}')" \
+  --arg artifact_sha256 "$("$root_dir/scripts/artifact-digest.sh" "$artifact_dir")" \
+  --arg artifact_digest_format "sha256-manifest-v1-relative-paths" \
   --arg source_lock_sha256 "$(shasum -a 256 "$lock_file" | awk '{print $1}')" \
   --arg go_version "$(GOTOOLCHAIN=$(jq -er '.build.go_toolchain' "$lock_file") go version)" \
   --arg xcode_version "$(xcodebuild -version | tr '\n' ';' | sed 's/;$//')" \
@@ -75,7 +76,7 @@ jq -n \
   --arg wrapper_test_command "go test -tags=$go_tags ./openlistlib" \
   --argjson sources "$(jq '{openlist_core, frontend, mobile_wrapper, gomobile_tvos, build}' "$lock_file")" \
   --argjson libraries "$libraries_json" \
-  '{schema_version: 1, built_at: $built_at, artifact: $artifact, artifact_sha256: $artifact_sha256, source_lock_sha256: $source_lock_sha256, toolchain: {go: $go_version, xcode: $xcode_version, appletvos_sdk: $appletvos_sdk, appletvsimulator_sdk: $appletvsimulator_sdk}, command: $build_command, wrapper_test_command: $wrapper_test_command, sources: $sources, available_libraries: $libraries}' > "$provenance_file"
+  '{schema_version: 1, built_at: $built_at, artifact: $artifact, artifact_sha256: $artifact_sha256, artifact_digest_format: $artifact_digest_format, source_lock_sha256: $source_lock_sha256, toolchain: {go: $go_version, xcode: $xcode_version, appletvos_sdk: $appletvos_sdk, appletvsimulator_sdk: $appletvsimulator_sdk}, command: $build_command, wrapper_test_command: $wrapper_test_command, sources: $sources, available_libraries: $libraries}' > "$provenance_file"
 
 printf 'XCFramework verification passed: %s\n' "$artifact_dir"
 printf 'provenance written: %s\n' "$provenance_file"

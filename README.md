@@ -73,7 +73,11 @@ artifacts/provenance.json
 - tvOS Simulator（Apple Silicon）：arm64
 
 `provenance.json` 記錄本次使用的 sources、工具版本、完整建置命令、slice 驗證結果
-與 artifact SHA-256。它與 XCFramework 都是本地產物，預設不會被 Git 追蹤。
+與 artifact SHA-256。artifact identity 使用 `sha256-manifest-v1-relative-paths`：先按
+XCFramework 根目錄內的相對路徑排序，再為每個檔案記錄 SHA-256，最後雜湊該 manifest。
+因此完全相同的 XCFramework 搬移至其他 checkout 或以相對／絕對路徑驗證時，digest
+保持一致；檔名、內容或成員集合改變仍會產生不同 digest。它與 XCFramework 都是
+本地產物，預設不會被 Git 追蹤。
 
 ### 流程與失敗處理
 
