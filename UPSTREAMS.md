@@ -18,6 +18,13 @@ mobile wrapper invokes `bootstrap` directly instead of the normal `cmd`
 entrypoint. It does not preserve the legacy outbound-IP helper or its
 `localhost` fallback.
 
+The locked core patch at
+`patches/openlist-core-suppress-initial-admin-password.patch` removes only the
+upstream bootstrap statement that prints the generated or configured initial
+administrator password to stdout. Its path and SHA-256 are part of the source
+lock and the generated provenance. Materialization fails if the patch does not
+apply exactly to the pinned core commit.
+
 Every produced XCFramework records these pins plus Go, Xcode and SDK versions.
 A failed or unverified dependency qualification fails the build; no substitute
 core, proxy source or reduced dependency graph may be published.

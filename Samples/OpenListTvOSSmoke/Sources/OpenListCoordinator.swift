@@ -25,6 +25,7 @@ final class OpenListCoordinator: ObservableObject {
     private var shutdownTargets = Set<String>()
     private var startFailure: String?
     private var dataDirectory: URL?
+    private var isInitialized = false
 
     init() {
         eventSink.processExitHandler = { [weak self] code in
@@ -65,38 +66,39 @@ final class OpenListCoordinator: ObservableObject {
             shutdownTargets.removeAll()
             startFailure = nil
 
-            OpenlistlibSetConfigData(directory.path)
-            OpenlistlibSetConfigDebug(true)
-            OpenlistlibSetConfigLogStd(false)
-            OpenlistlibSetConfigNoPrefix(true)
+            if !isInitialized {
+                OpenlistlibSetConfigData(directory.path)
+                OpenlistlibSetConfigDebug(true)
+                OpenlistlibSetConfigLogStd(false)
+                OpenlistlibSetConfigNoPrefix(false)
 
-            var initializationError: NSError?
-            guard OpenlistlibInit(eventSink, logSink, &initializationError) else {
-                fail("OpenlistlibInit failed: \(initializationError?.localizedDescription ?? "no NSError returned")")
-                return
-            }
-
-            var usernameError: NSError?
-            let adminUsername = OpenlistlibGetAdminUsername(&usernameError)
-            if let usernameError {
-                fail("OpenlistlibGetAdminUsername failed: \(usernameError.localizedDescription)")
-                return
-            }
-            guard adminUsername == testAdminUsername else {
-                fail("unexpected initialized admin username: \(adminUsername)")
-                return
+                var initialPasswordError: NSError?
+                guard OpenlistlibSetConfigInitialAdminPassword(testAdminPassword, &initialPasswordError) else {
+                    fail("OpenlistlibSetConfigInitialAdminPassword failed: \(initialPasswordError?.localizedDescription ?? "no NSError returned")")
+                    return
+                }
+                var initializationError: NSError?
+                guard OpenlistlibInit(eventSink, logSink, &initializationError) else {
+                    fail("OpenlistlibInit failed: \(initializationError?.localizedDescription ?? "no NSError returned")")
+                    return
+                }
+                var listenerError: NSError?
+                guard OpenlistlibConfigureHTTPListener(&listenerError) else {
+                    fail("OpenlistlibConfigureHTTPListener failed: \(listenerError?.localizedDescription ?? "no NSError returned")")
+                    return
+                }
+                isInitialized = true
             }
 
             var passwordError: NSError?
-            guard OpenlistlibSetAdminPassword(testAdminPassword, &passwordError) else {
-                fail("OpenlistlibSetAdminPassword failed: \(passwordError?.localizedDescription ?? "no NSError returned")")
+            guard OpenlistlibResetAdminCredentials(testAdminUsername, testAdminPassword, &passwordError) else {
+                fail("OpenlistlibResetAdminCredentials failed: \(passwordError?.localizedDescription ?? "no NSError returned")")
                 return
             }
 
             phase = .starting
             status = "Init succeeded. Test account admin / admin is configured; waiting for port \(httpPort)."
             appendLog("configured data directory: \(directory.path)")
-            appendLog("configured test admin credentials: \(testAdminUsername) / \(testAdminPassword)")
             OpenlistlibStart()
             Task { [weak self] in
                 await self?.awaitHTTPStart()
@@ -134,6 +136,11 @@ final class OpenListCoordinator: ObservableObject {
         phase = .stopping
         status = "Shutdown requested; waiting for http shutdown callback."
         OpenlistlibShutdown(5_000)
+        var syncError: NSError?
+        guard OpenlistlibForceDBSync(&syncError) else {
+            fail("OpenlistlibForceDBSync failed: \(syncError?.localizedDescription ?? "no NSError returned")")
+            return
+        }
         Task { [weak self] in
             await self?.awaitHTTPShutdown()
         }

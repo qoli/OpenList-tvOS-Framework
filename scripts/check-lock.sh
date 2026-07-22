@@ -30,6 +30,11 @@ jq -e . "$lock_file" >/dev/null || fail "not valid JSON: $lock_file"
 [[ $(require_string '.openlist_core.repository' 'openlist_core.repository') == "https://github.com/OpenListTeam/OpenList.git" ]] || fail "unexpected OpenList repository"
 [[ $(require_string '.openlist_core.tag' 'openlist_core.tag') == "v4.2.3" ]] || fail "unexpected OpenList tag"
 [[ $(require_string '.openlist_core.commit' 'openlist_core.commit') == "a92d59d35c6c24930fba95a24e10d949480efe67" ]] || fail "unexpected OpenList commit"
+core_patch=$(require_string '.openlist_core.patch' 'openlist_core.patch')
+core_patch_sha=$(require_string '.openlist_core.patch_sha256' 'openlist_core.patch_sha256')
+[[ $core_patch_sha != "PENDING" ]] || fail "missing OpenList core patch digest"
+[[ -f "$root_dir/$core_patch" ]] || fail "OpenList core patch is missing: $core_patch"
+[[ $(shasum -a 256 "$root_dir/$core_patch" | awk '{print $1}') == "$core_patch_sha" ]] || fail "OpenList core patch digest mismatch"
 
 [[ $(require_string '.frontend.release_tag' 'frontend.release_tag') == "v4.2.3" ]] || fail "unexpected frontend release tag"
 [[ $(require_string '.frontend.asset' 'frontend.asset') == "openlist-frontend-dist-v4.2.3.tar.gz" ]] || fail "unexpected frontend asset"

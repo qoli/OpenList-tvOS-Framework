@@ -20,6 +20,7 @@ require_command() {
 require_command curl
 require_command git
 require_command jq
+require_command rg
 require_command shasum
 require_command tar
 "$root_dir/scripts/check-lock.sh"
@@ -27,6 +28,7 @@ require_command tar
 core_repository=$(jq -er '.openlist_core.repository' "$lock_file")
 core_tag=$(jq -er '.openlist_core.tag' "$lock_file")
 core_commit=$(jq -er '.openlist_core.commit' "$lock_file")
+core_patch=$(jq -er '.openlist_core.patch' "$lock_file")
 frontend_asset=$(jq -er '.frontend.asset' "$lock_file")
 frontend_url=$(jq -er '.frontend.url' "$lock_file")
 frontend_sha=$(jq -er '.frontend.sha256' "$lock_file")
@@ -37,6 +39,11 @@ rm -rf "$staging_dir"
 git clone --quiet --depth 1 --branch "$core_tag" "$core_repository" "$staging_dir"
 [[ $(git -C "$staging_dir" rev-parse HEAD) == "$core_commit" ]] || fail "OpenList checkout does not match locked commit"
 [[ $(git -C "$staging_dir" describe --exact-match --tags HEAD) == "$core_tag" ]] || fail "OpenList checkout does not match locked tag"
+git -C "$staging_dir" apply --check "$root_dir/$core_patch" || fail "OpenList core patch does not apply to locked commit"
+git -C "$staging_dir" apply "$root_dir/$core_patch" || fail "failed to apply locked OpenList core patch"
+if rg -n 'initial password is|fmt\.Printf\(.*adminPassword' "$staging_dir/internal/bootstrap/data/user.go" >/dev/null; then
+  fail "OpenList core patch did not suppress initial admin password output"
+fi
 
 frontend_archive="$download_dir/$frontend_asset"
 frontend_partial="$frontend_archive.partial"

@@ -3,7 +3,9 @@
   "openlist_core": {
     "repository": "https://github.com/OpenListTeam/OpenList.git",
     "tag": "v4.2.3",
-    "commit": "a92d59d35c6c24930fba95a24e10d949480efe67"
+    "commit": "a92d59d35c6c24930fba95a24e10d949480efe67",
+    "patch": "patches/openlist-core-suppress-initial-admin-password.patch",
+    "patch_sha256": "76e731b5e583eacbc91b52b25444efcc340672156891ad962d5dc7c25449e27e"
   },
   "frontend": {
     "release_tag": "v4.2.3",
@@ -17,8 +19,9 @@
     "source_path": "openlist-lib/openlistlib",
     "files": {
       "openlistlib/driver_registry_test.go": "e055ec1ba38b16c85cbeecd2ea262928881a4459f9cffe8bbc334d46ec87b40c",
-      "openlistlib/settings.go": "6ab5bd99f61c97fc11440b68dd3a30ada0263b26a8481c39c4c26caed498fa95",
-      "openlistlib/server.go": "ba9814ca3f8969d4d3b8489ab8419cffa6680035d17b522915802cbb0428a535",
+      "openlistlib/settings.go": "fd6506a31bd03f5abd717840553b94ddfa9d389904753dfce36839c7fbe6445a",
+      "openlistlib/server.go": "bea220c3ad74b5bebee183807fcf7e53940ce57d03112c66c2bea922bef97651",
+      "openlistlib/wrapper_contract_test.go": "b5e9140b70f740f386eb4a94ea3ada0081a86a25c6aef3dea178bf13dafecd66",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }
   },

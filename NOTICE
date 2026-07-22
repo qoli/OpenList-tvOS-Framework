@@ -17,6 +17,11 @@ It is used with OpenList:
   https://github.com/OpenListTeam/OpenList
   v4.2.3 / a92d59d35c6c24930fba95a24e10d949480efe67
 
+The locked build applies
+patches/openlist-core-suppress-initial-admin-password.patch solely to suppress
+plaintext initial administrator password output on stdout. The patch identity
+and SHA-256 are recorded in sources.lock.json and generated provenance.
+
 At build time the project also obtains the matching OpenList-Frontend release
 asset and the netbird gomobile tvOS fork specified by sources.lock.json.
 Neither OpenList core, frontend release assets nor generated binaries are

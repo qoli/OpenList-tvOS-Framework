@@ -31,6 +31,14 @@ if OPENLIST_TVOS_LOCK_FILE="$invalid_wrapper_lock" "$root_dir/scripts/check-lock
 fi
 grep -q 'wrapper digest mismatch' "$temporary_dir/output"
 
+invalid_core_patch_lock="$temporary_dir/invalid-core-patch-lock.json"
+jq '.openlist_core.patch_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"' "$root_dir/sources.lock.json" > "$invalid_core_patch_lock"
+if OPENLIST_TVOS_LOCK_FILE="$invalid_core_patch_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
+  printf 'expected lock validation to reject an OpenList core patch digest mismatch\n' >&2
+  exit 1
+fi
+grep -q 'OpenList core patch digest mismatch' "$temporary_dir/output"
+
 if rg -n 'GetOutboundIP|localhost' "$root_dir/wrapper/openlistlib" >/dev/null; then
   printf 'wrapper must not contain the legacy outbound-IP fallback\n' >&2
   exit 1
@@ -38,6 +46,11 @@ fi
 
 if ! rg -q '^\s*_ "github.com/OpenListTeam/OpenList/v4/drivers"$' "$root_dir/wrapper/openlistlib/server.go"; then
   printf 'wrapper must link the complete OpenList storage-driver registry\n' >&2
+  exit 1
+fi
+
+if grep '^+' "$root_dir/patches/openlist-core-suppress-initial-admin-password.patch" | grep -E 'fmt\.Printf\(.*adminPassword|initial password is' >/dev/null; then
+  printf 'locked OpenList core patch must suppress initial admin password output\n' >&2
   exit 1
 fi
 

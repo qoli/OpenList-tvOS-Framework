@@ -27,9 +27,9 @@ Choose an Apple TV simulator or a connected tvOS device, then run the app.
 
 ## Test credentials
 
-After `OpenlistlibInit` succeeds, before `OpenlistlibStart`, the sample
-explicitly confirms the initialized administrator username is `admin` and sets
-its password to `admin`. It displays those credentials and verifies a real
+Before the one permitted `OpenlistlibInit`, the sample configures the initial
+administrator password as `admin`. After initialization it explicitly resets
+the test administrator username/password to `admin / admin` and verifies a real
 `POST /api/auth/login` response returns a non-empty token.
 
 This is test-only behavior, not a production authentication policy. OpenList's
@@ -49,7 +49,7 @@ a deployed service.
 4. Press **Shutdown**. The app requires both `IsRunning("http") == false` and
    the `onShutdown("http")` callback within 5 seconds.
 5. Press **Prepare + Start** again after a successful shutdown to exercise the
-   same persistent data directory and the wrapper's hook re-registration.
+   same initialized process and persistent data directory without a second Init.
 
 Any missing artifact, Init error, endpoint-start callback, bad HTTP response,
 timeout, or unexpected process-exit callback is displayed as `FAIL`; the app

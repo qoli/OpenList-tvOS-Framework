@@ -18,6 +18,8 @@ DNS resolver symbols。
 ## 固定來源契約
 
 - Core：OpenList `v4.2.3` / `a92d59d35c6c24930fba95a24e10d949480efe67`。
+  此 pin 會套用一份 SHA-256 鎖定的小型 patch，只移除首次建立管理員時將
+  明文初始密碼寫到 stdout 的行為；其餘 bootstrap 行為不變。
 - Frontend：OpenList-Frontend `v4.2.3` full asset，並驗證 SHA-256。
 - Wrapper：從 OpenList-Mobile `04f7dbbcd03dbf440750c9a7cb83c12b26a338f2`
   衍生的 `Openlistlib` Go package。
@@ -76,8 +78,8 @@ artifacts/provenance.json
 ### 流程與失敗處理
 
 `run-qualification.sh` 依序驗證 lock、materialize 固定來源、安裝私有 toolchain、
-以 `mobile,netgo` bind，然後檢查 XCFramework 的 platforms、最低 tvOS 版本、架構、
-module map 與 public headers。
+執行 wrapper Go contract tests、以 `mobile,netgo` bind，然後檢查 XCFramework 的
+platforms、最低 tvOS 版本、架構、module map 與 public headers。
 
 ```sh
 ./scripts/run-qualification.sh
@@ -96,6 +98,23 @@ gomobile 生成的精確 local replacements。
 若任何 pin、digest、工具版本、module metadata 或 tvOS slice 不符合契約，命令會
 以非零狀態結束；它不會切換版本、重試其他來源、呼叫 `gomobile init`，或產生看似
 有效的替代產物。
+
+## Wrapper lifecycle contract
+
+供 app 使用的新增介面維持在 `Openlistlib` module 內：
+
+- `SetConfigInitialAdminPassword(password)`：必須在 `Init` 前呼叫，且只在資料庫
+  尚無管理員時由 OpenList bootstrap 使用；既有管理員帳密不會被覆寫。
+- `ConfigureHTTPListener()`：`Init` 後、`Start` 前固定唯一 listener 為
+  `0.0.0.0:5244`，並關閉 HTTPS、Unix、S3、FTP 與 SFTP listeners。
+- `GetInternalAPIToken()`：讀取當前 private token；callers 不得記錄、顯示或持久化。
+- `ResetAdminCredentials(username, password)`：以單次資料庫 update 同時更新管理員
+  username/password，保留 2FA、其他 users、storages 與 settings；username collision
+  明確失敗且不得部分更新。
+- `ForceDBSync()`：對已初始化的 SQLite database 執行 WAL checkpoint。
+
+`Init` 每個 process 只能成功一次。上述必要狀態缺失、呼叫順序錯誤或資料庫操作
+失敗均回傳 error；wrapper 不會改用其他 listener、token 或 credential 實作。
 
 建置失敗時，先閱讀 `artifacts/build.log`；修正本機前置條件或網路問題後，直接重跑
 相同命令。不要手動修改 `.build/`、`.toolchain/` 或 `artifacts/` 內的中間檔案；它們

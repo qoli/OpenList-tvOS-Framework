@@ -72,9 +72,10 @@ jq -n \
   --arg appletvos_sdk "$(xcrun --sdk appletvos --show-sdk-version)" \
   --arg appletvsimulator_sdk "$(xcrun --sdk appletvsimulator --show-sdk-version)" \
   --arg build_command "gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion=$minimum_tvos -tags=$go_tags -o artifacts/Openlistlib.xcframework ./openlistlib" \
+  --arg wrapper_test_command "go test -tags=$go_tags ./openlistlib" \
   --argjson sources "$(jq '{openlist_core, frontend, mobile_wrapper, gomobile_tvos, build}' "$lock_file")" \
   --argjson libraries "$libraries_json" \
-  '{schema_version: 1, built_at: $built_at, artifact: $artifact, artifact_sha256: $artifact_sha256, source_lock_sha256: $source_lock_sha256, toolchain: {go: $go_version, xcode: $xcode_version, appletvos_sdk: $appletvos_sdk, appletvsimulator_sdk: $appletvsimulator_sdk}, command: $build_command, sources: $sources, available_libraries: $libraries}' > "$provenance_file"
+  '{schema_version: 1, built_at: $built_at, artifact: $artifact, artifact_sha256: $artifact_sha256, source_lock_sha256: $source_lock_sha256, toolchain: {go: $go_version, xcode: $xcode_version, appletvos_sdk: $appletvos_sdk, appletvsimulator_sdk: $appletvsimulator_sdk}, command: $build_command, wrapper_test_command: $wrapper_test_command, sources: $sources, available_libraries: $libraries}' > "$provenance_file"
 
 printf 'XCFramework verification passed: %s\n' "$artifact_dir"
 printf 'provenance written: %s\n' "$provenance_file"

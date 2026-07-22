@@ -40,11 +40,12 @@ built_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 ldflags="-s -w -X github.com/OpenListTeam/OpenList/v4/internal/conf.BuiltAt=$built_at -X github.com/OpenListTeam/OpenList/v4/internal/conf.GitAuthor=OpenList-tvOS-Framework -X github.com/OpenListTeam/OpenList/v4/internal/conf.GitCommit=$core_commit -X github.com/OpenListTeam/OpenList/v4/internal/conf.Version=$core_tag -X github.com/OpenListTeam/OpenList/v4/internal/conf.WebVersion=$frontend_tag"
 
 pushd "$source_dir" >/dev/null
+go test -tags="$go_tags" ./openlistlib 2>&1 | tee "$build_log"
 if [[ ${OPENLIST_TVOS_GOMOBILE_XTRACE:-0} == "1" ]]; then
-  printf 'gomobile-netbird bind -x -target=tvos/arm64,tvossimulator/arm64 -tvosversion=%s -tags=%s -o %s ./openlistlib\n' "$minimum_tvos" "$go_tags" "$temporary_artifact" | tee "$build_log"
+  printf 'gomobile-netbird bind -x -target=tvos/arm64,tvossimulator/arm64 -tvosversion=%s -tags=%s -o %s ./openlistlib\n' "$minimum_tvos" "$go_tags" "$temporary_artifact" | tee -a "$build_log"
   gomobile-netbird bind -x -target=tvos/arm64,tvossimulator/arm64 -tvosversion="$minimum_tvos" -tags="$go_tags" -ldflags="$ldflags" -o "$temporary_artifact" ./openlistlib 2>&1 | tee -a "$build_log"
 else
-  printf 'gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion=%s -tags=%s -o %s ./openlistlib\n' "$minimum_tvos" "$go_tags" "$temporary_artifact" | tee "$build_log"
+  printf 'gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion=%s -tags=%s -o %s ./openlistlib\n' "$minimum_tvos" "$go_tags" "$temporary_artifact" | tee -a "$build_log"
   gomobile-netbird bind -target=tvos/arm64,tvossimulator/arm64 -tvosversion="$minimum_tvos" -tags="$go_tags" -ldflags="$ldflags" -o "$temporary_artifact" ./openlistlib 2>&1 | tee -a "$build_log"
 fi
 popd >/dev/null
