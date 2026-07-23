@@ -49,9 +49,14 @@ if ! rg -q '^\s*_ "github.com/OpenListTeam/OpenList/v4/drivers"$' "$root_dir/wra
   exit 1
 fi
 
+if ! rg -q '^\s*_ "github.com/OpenListTeam/OpenList/v4/internal/archive"$' "$root_dir/wrapper/openlistlib/server.go"; then
+  printf 'wrapper must link the complete OpenList archive registry\n' >&2
+  exit 1
+fi
+
 if grep '^+' "$root_dir/patches/openlist-core-suppress-initial-admin-password.patch" | grep -E 'fmt\.Printf\(.*adminPassword|initial password is' >/dev/null; then
   printf 'locked OpenList core patch must suppress initial admin password output\n' >&2
   exit 1
 fi
 
-printf 'lock, driver-registry, and no-fallback contract tests passed\n'
+printf 'lock, driver-registry, archive-registry, and no-fallback contract tests passed\n'

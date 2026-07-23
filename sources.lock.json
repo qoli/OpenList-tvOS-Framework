@@ -18,9 +18,9 @@
     "commit": "04f7dbbcd03dbf440750c9a7cb83c12b26a338f2",
     "source_path": "openlist-lib/openlistlib",
     "files": {
-      "openlistlib/driver_registry_test.go": "e055ec1ba38b16c85cbeecd2ea262928881a4459f9cffe8bbc334d46ec87b40c",
+      "openlistlib/driver_registry_test.go": "119079872035c876d62d184a8958ae85312d4e822405c1d0e67046c6b4b78a51",
       "openlistlib/settings.go": "fd6506a31bd03f5abd717840553b94ddfa9d389904753dfce36839c7fbe6445a",
-      "openlistlib/server.go": "bea220c3ad74b5bebee183807fcf7e53940ce57d03112c66c2bea922bef97651",
+      "openlistlib/server.go": "ef2fca02a4d533e89b93cadc2a2ec4b3fcf42d5901e14e66d2322f198b1cb0c2",
       "openlistlib/wrapper_contract_test.go": "b5e9140b70f740f386eb4a94ea3ada0081a86a25c6aef3dea178bf13dafecd66",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }
