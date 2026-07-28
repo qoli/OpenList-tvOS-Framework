@@ -63,7 +63,8 @@ gomobile_patch_sha=$(require_string '.gomobile_tvos.patch_sha256' 'gomobile_tvos
 [[ $(shasum -a 256 "$root_dir/$gomobile_patch" | awk '{print $1}') == "$gomobile_patch_sha" ]] || fail "gomobile patch digest mismatch"
 [[ $(require_string '.build.go_toolchain' 'build.go_toolchain') == "go1.26.4" ]] || fail "unexpected Go toolchain"
 [[ $(require_string '.build.minimum_tvos' 'build.minimum_tvos') == "18.0" ]] || fail "unexpected minimum tvOS"
-[[ $(jq -cer '.build.go_tags' "$lock_file") == '["mobile","netgo"]' ]] || fail "unexpected Go build tags"
+[[ $(jq -cer '.build.go_tags' "$lock_file") == '["mobile"]' ]] || fail "unexpected Go build tags"
+[[ $(jq -cer '.build.system_libraries' "$lock_file") == '["resolv"]' ]] || fail "unexpected system libraries"
 [[ $(jq -cer '.build.targets' "$lock_file") == '["tvos/arm64","tvossimulator/arm64"]' ]] || fail "unexpected target set"
 
 printf 'source lock is valid: %s\n' "$lock_file"

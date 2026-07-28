@@ -51,6 +51,7 @@ fi
 popd >/dev/null
 
 [[ -d "$temporary_artifact" ]] || build_fail "gomobile reported success without producing an XCFramework"
+"$root_dir/scripts/configure-system-linkage.sh" "$temporary_artifact"
 mv "$temporary_artifact" "$artifact_dir"
 rm -rf "$staging_dir"
 printf 'built XCFramework: %s\n' "$artifact_dir"

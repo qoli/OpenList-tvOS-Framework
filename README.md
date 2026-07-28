@@ -11,9 +11,10 @@
 Apple Silicon simulator slices 可重現。本倉庫目前只驗證 framework 產物；不會
 修改、連結或啟動 Syncnext。
 
-wrapper 會明確載入 OpenList 完整 storage-driver 與 archive registries；tvOS build 以
-`mobile,netgo` tags 編譯，不縮減可選 storage 類型，並避開 tvOS 不提供的 cgo
-DNS resolver symbols。
+wrapper 會明確載入 OpenList 完整 storage-driver 與 archive registries；tvOS build
+以 `mobile` tag 編譯並使用 Apple system resolver。產生的 static XCFramework
+module map 會明確連結 `libresolv`，避免 pure-Go resolver 將 tvOS 的 loopback
+resolver 設定誤當成可直接連線的 DNS server。
 
 ## 固定來源契約
 
@@ -82,8 +83,9 @@ XCFramework 根目錄內的相對路徑排序，再為每個檔案記錄 SHA-256
 ### 流程與失敗處理
 
 `run-qualification.sh` 依序驗證 lock、materialize 固定來源、安裝私有 toolchain、
-執行 wrapper Go contract tests、以 `mobile,netgo` bind，然後檢查 XCFramework 的
-platforms、最低 tvOS 版本、架構、module map 與 public headers。
+執行 wrapper Go contract tests、以 `mobile` bind，然後檢查 XCFramework 的
+platforms、最低 tvOS 版本、架構、module map、`libresolv` linkage 與 public
+headers；最後實際連結 SwiftUI tvOS Simulator smoke app。
 
 ```sh
 ./scripts/run-qualification.sh

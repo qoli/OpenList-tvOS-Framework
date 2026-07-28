@@ -25,6 +25,11 @@ open Samples/OpenListTvOSSmoke/OpenListTvOSSmoke.xcodeproj
 
 Choose an Apple TV simulator or a connected tvOS device, then run the app.
 
+For an automated device launch, set `OPENLIST_TVOS_AUTOSTART_SMOKE=1` in the
+process environment. Before initializing OpenList, the sample resolves
+`pan.baidu.com` through the framework's default resolver and fails explicitly
+if tvOS system DNS is unavailable.
+
 ## Test credentials
 
 Before the one permitted `OpenlistlibInit`, the sample configures the initial
@@ -39,8 +44,9 @@ a deployed service.
 
 ## Acceptance sequence
 
-1. Press **Prepare + Start**. `OpenlistlibInit` must succeed and the HTTP
-   endpoint must become running within 10 seconds.
+1. Press **Prepare + Start**. The system resolver probe for `pan.baidu.com`
+   must pass, `OpenlistlibInit` must succeed, and the HTTP endpoint must become
+   running within 10 seconds.
 2. The app automatically probes `http://127.0.0.1:5244/api/public/settings`.
    It requires HTTP 200 and an object JSON response.
 3. The app automatically verifies `admin / admin` with

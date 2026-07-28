@@ -8,6 +8,11 @@ struct OpenListTvOSSmokeApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(coordinator)
+                .task {
+                    if ProcessInfo.processInfo.environment["OPENLIST_TVOS_AUTOSTART_SMOKE"] == "1" {
+                        coordinator.start()
+                    }
+                }
         }
     }
 }

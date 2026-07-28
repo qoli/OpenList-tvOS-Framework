@@ -7,7 +7,7 @@ trap 'rm -rf "$temporary_dir"' EXIT
 
 valid_module_map="$temporary_dir/valid.modulemap"
 evil_module_map="$temporary_dir/evil.modulemap"
-printf 'framework module "Openlistlib" {\n}\n' > "$valid_module_map"
+printf 'framework module "Openlistlib" {\n    link "resolv"\n}\n' > "$valid_module_map"
 printf 'framework module "OpenlistlibEvil" {\n}\n' > "$evil_module_map"
 
 "$root_dir/scripts/verify-module-map-name.sh" "$valid_module_map" || {
@@ -20,4 +20,9 @@ if "$root_dir/scripts/verify-module-map-name.sh" "$evil_module_map"; then
   exit 1
 fi
 
-printf 'exact module-map name contract tests passed\n'
+grep -Eq '^[[:space:]]*link[[:space:]]+"resolv"[[:space:]]*$' "$valid_module_map" || {
+  printf 'libresolv module-map linkage was rejected\n' >&2
+  exit 1
+}
+
+printf 'exact module-map name and libresolv linkage contract tests passed\n'

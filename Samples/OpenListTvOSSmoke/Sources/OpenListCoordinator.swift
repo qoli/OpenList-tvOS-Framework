@@ -61,6 +61,13 @@ final class OpenListCoordinator: ObservableObject {
         }
 
         do {
+            var hostnameResolutionError: NSError?
+            guard OpenlistlibVerifyHostnameResolution("pan.baidu.com", &hostnameResolutionError) else {
+                fail("system resolver failed for pan.baidu.com: \(hostnameResolutionError?.localizedDescription ?? "no NSError returned")")
+                return
+            }
+            appendLog("system resolver passed for pan.baidu.com")
+
             let directory = try openListDataDirectory()
             dataDirectory = directory
             shutdownTargets.removeAll()
@@ -270,6 +277,7 @@ final class OpenListCoordinator: ObservableObject {
 
     private func appendLog(_ line: String) {
         logLines.append(line)
+        print("[OpenListTvOSSmoke] \(line)")
     }
 
     private func fail(_ message: String) {

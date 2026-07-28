@@ -20,6 +20,8 @@
     "files": {
       "openlistlib/driver_registry_test.go": "119079872035c876d62d184a8958ae85312d4e822405c1d0e67046c6b4b78a51",
       "openlistlib/config_relocation.go": "8d6f90c2b2f0fc69bf3c85a25cb2e9033faeaee7c3060cbfe6e937d9a403fe44",
+      "openlistlib/dns.go": "c4ce8e202e6413c3c5abc1315bd6f063ff1d489f6990661671e969a91401d202",
+      "openlistlib/dns_test.go": "4697256a34bcec2af93bbc39bdd80b35defaec4148f4fe65340ed35f9290047d",
       "openlistlib/settings.go": "fd6506a31bd03f5abd717840553b94ddfa9d389904753dfce36839c7fbe6445a",
       "openlistlib/server.go": "5642b23084948756d6a84d8353f19d361ccef38fdc8357cc018f95a185e71b99",
       "openlistlib/wrapper_contract_test.go": "e88ad4fb7ea1f0f7def5319471daa9dbf7679123d597f9e0713afc4d9d88ffdb",
@@ -36,8 +38,10 @@
     "go_toolchain": "go1.26.4",
     "minimum_tvos": "18.0",
     "go_tags": [
-      "mobile",
-      "netgo"
+      "mobile"
+    ],
+    "system_libraries": [
+      "resolv"
     ],
     "targets": [
       "tvos/arm64",
