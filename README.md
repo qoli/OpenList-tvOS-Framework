@@ -116,6 +116,8 @@ gomobile 生成的精確 local replacements。
   username/password，保留 2FA、其他 users、storages 與 settings；username collision
   明確失敗且不得部分更新。
 - `ForceDBSync()`：對已初始化的 SQLite database 執行 WAL checkpoint。
+- `Init()` 會在讀取 OpenList config 前，重定位因 tvOS data-container UUID
+  更換而失效的 sandbox 內部檔案路徑；外部自訂路徑及非路徑設定不會被改寫。
 
 `Init` 每個 process 只能成功一次。上述必要狀態缺失、呼叫順序錯誤或資料庫操作
 失敗均回傳 error；wrapper 不會改用其他 listener、token 或 credential 實作。

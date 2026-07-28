@@ -3,11 +3,14 @@
 package openlistlib
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/OpenListTeam/OpenList/v4/cmd/flags"
 	"github.com/OpenListTeam/OpenList/v4/internal/conf"
 	"github.com/OpenListTeam/OpenList/v4/internal/model"
 	"github.com/OpenListTeam/OpenList/v4/internal/op"
@@ -140,6 +143,98 @@ func TestWrapperContract(t *testing.T) {
 	}
 	if err := Init(contractEvent{}, contractLogCallback{}); err == nil {
 		t.Fatal("expected a second Init in one process to fail")
+	}
+}
+
+func TestRelocatePersistedPathsRebasesOnlyKnownSandboxPaths(t *testing.T) {
+	const oldContainer = "/var/mobile/Containers/Data/Application/985BE08C-C78F-4D23-AEE0-1691AF4607A9"
+	const currentContainer = "/var/mobile/Containers/Data/Application/4B3C864C-026D-4B9D-AA0D-ECF30A77E157"
+	config := map[string]any{
+		"temp_dir": oldContainer + "/Library/Caches/OpenList/temp",
+		"database": map[string]any{
+			"db_file": oldContainer + "/Library/Caches/OpenList/data.db",
+		},
+		"bleve_dir": oldContainer + "/Library/Caches/OpenList/bleve",
+		"log": map[string]any{
+			"name": oldContainer + "/Library/Caches/OpenList/log/log.log",
+		},
+		"dist_dir": "/custom/external/dist",
+		"site_url": oldContainer + "/must-not-be-treated-as-a-file-path",
+	}
+	body, err := json.Marshal(config)
+	if err != nil {
+		t.Fatalf("marshal fixture: %v", err)
+	}
+
+	relocatedBody, changed, err := relocatePersistedPaths(body, currentContainer)
+	if err != nil {
+		t.Fatalf("relocatePersistedPaths: %v", err)
+	}
+	if !changed {
+		t.Fatal("expected stale sandbox paths to be relocated")
+	}
+
+	var relocated map[string]any
+	if err := json.Unmarshal(relocatedBody, &relocated); err != nil {
+		t.Fatalf("unmarshal relocated config: %v", err)
+	}
+	if got, _ := nestedString(relocated, []string{"temp_dir"}); got != currentContainer+"/Library/Caches/OpenList/temp" {
+		t.Fatalf("unexpected relocated temp_dir: %q", got)
+	}
+	if got, _ := nestedString(relocated, []string{"database", "db_file"}); got != currentContainer+"/Library/Caches/OpenList/data.db" {
+		t.Fatalf("unexpected relocated database path: %q", got)
+	}
+	if got, _ := nestedString(relocated, []string{"dist_dir"}); got != "/custom/external/dist" {
+		t.Fatalf("custom external path changed: %q", got)
+	}
+	if got, _ := nestedString(relocated, []string{"site_url"}); got != oldContainer+"/must-not-be-treated-as-a-file-path" {
+		t.Fatalf("non-path field changed: %q", got)
+	}
+}
+
+func TestDataContainerRootRequiresAContainerUUID(t *testing.T) {
+	if got := dataContainerRoot("/var/mobile/Containers/Data/Application/not-a-uuid/Library/Caches/OpenList"); got != "" {
+		t.Fatalf("accepted a non-UUID data container: %q", got)
+	}
+	if got := dataContainerRoot("/custom/985BE08C-C78F-4D23-AEE0-1691AF4607A9/OpenList"); got != "" {
+		t.Fatalf("accepted a path outside the tvOS data-container root: %q", got)
+	}
+}
+
+func TestRelocateDataContainerConfigPersistsCurrentContainerPaths(t *testing.T) {
+	const oldContainer = "/var/mobile/Containers/Data/Application/985BE08C-C78F-4D23-AEE0-1691AF4607A9"
+	const currentContainer = "/var/mobile/Containers/Data/Application/4B3C864C-026D-4B9D-AA0D-ECF30A77E157"
+	configDirectory := t.TempDir()
+	configPath := filepath.Join(configDirectory, "config.json")
+	configBody := []byte(`{"temp_dir":"` + oldContainer + `/Library/Caches/OpenList/temp"}`)
+	if err := os.WriteFile(configPath, configBody, 0o600); err != nil {
+		t.Fatalf("write fixture: %v", err)
+	}
+
+	previousDataDir, previousConfigPath := flags.DataDir, flags.ConfigPath
+	flags.DataDir = currentContainer + "/Library/Caches/OpenList"
+	flags.ConfigPath = configPath
+	t.Cleanup(func() {
+		flags.DataDir = previousDataDir
+		flags.ConfigPath = previousConfigPath
+	})
+
+	if err := relocateDataContainerConfig(); err != nil {
+		t.Fatalf("relocateDataContainerConfig: %v", err)
+	}
+	relocatedBody, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatalf("read relocated fixture: %v", err)
+	}
+	if !strings.Contains(string(relocatedBody), currentContainer+"/Library/Caches/OpenList/temp") {
+		t.Fatalf("configuration did not persist the current container path: %s", relocatedBody)
+	}
+	info, err := os.Stat(configPath)
+	if err != nil {
+		t.Fatalf("stat relocated fixture: %v", err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("configuration permissions changed: %o", info.Mode().Perm())
 	}
 }
 

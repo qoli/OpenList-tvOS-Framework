@@ -57,6 +57,9 @@ func Init(event Event, callback LogCallback) (resultErr error) {
 	if initialAdminPassword == "" {
 		return errors.New("openlistlib: initial admin password must be configured before Init")
 	}
+	if err := relocateDataContainerConfig(); err != nil {
+		return err
+	}
 
 	configuredPassword := initialAdminPassword
 	initialAdminPassword = ""

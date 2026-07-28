@@ -19,9 +19,10 @@
     "source_path": "openlist-lib/openlistlib",
     "files": {
       "openlistlib/driver_registry_test.go": "119079872035c876d62d184a8958ae85312d4e822405c1d0e67046c6b4b78a51",
+      "openlistlib/config_relocation.go": "8d6f90c2b2f0fc69bf3c85a25cb2e9033faeaee7c3060cbfe6e937d9a403fe44",
       "openlistlib/settings.go": "fd6506a31bd03f5abd717840553b94ddfa9d389904753dfce36839c7fbe6445a",
-      "openlistlib/server.go": "ef2fca02a4d533e89b93cadc2a2ec4b3fcf42d5901e14e66d2322f198b1cb0c2",
-      "openlistlib/wrapper_contract_test.go": "b5e9140b70f740f386eb4a94ea3ada0081a86a25c6aef3dea178bf13dafecd66",
+      "openlistlib/server.go": "5642b23084948756d6a84d8353f19d361ccef38fdc8357cc018f95a185e71b99",
+      "openlistlib/wrapper_contract_test.go": "e88ad4fb7ea1f0f7def5319471daa9dbf7679123d597f9e0713afc4d9d88ffdb",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }
   },
