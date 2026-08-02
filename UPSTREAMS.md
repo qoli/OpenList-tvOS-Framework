@@ -25,6 +25,13 @@ administrator password to stdout. Its path and SHA-256 are part of the source
 lock and the generated provenance. Materialization fails if the patch does not
 apply exactly to the pinned core commit.
 
+The complete locked frontend release archive is verified before extraction.
+Materialization then disables the four SHA-256-pinned IPA/TIPA and plist
+installer modules before OpenList embeds the frontend. The sanitizer identity
+is part of the source lock, and both produced framework slices are scanned for
+the prohibited installation URL literals. This tvOS-specific transformation
+does not modify unrelated OpenList frontend behavior.
+
 Every produced XCFramework records these pins plus Go, Xcode and SDK versions.
 A failed or unverified dependency qualification fails the build; no substitute
 core, proxy source or reduced dependency graph may be published.

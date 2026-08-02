@@ -11,7 +11,29 @@
     "release_tag": "v4.2.3",
     "asset": "openlist-frontend-dist-v4.2.3.tar.gz",
     "url": "https://github.com/OpenListTeam/OpenList-Frontend/releases/download/v4.2.3/openlist-frontend-dist-v4.2.3.tar.gz",
-    "sha256": "9cb7683c221376194bc8a299d4d091c882348c3b314dd66acf71278189ee8889"
+    "sha256": "9cb7683c221376194bc8a299d4d091c882348c3b314dd66acf71278189ee8889",
+    "sanitization": {
+      "script": "scripts/sanitize-frontend.sh",
+      "script_sha256": "a01d0a0d6887ad62747cd857a02af2d68138d397efbe3a3566f27b7afbb10d2e",
+      "files": {
+        "assets/ipa-BoANZivh.js": {
+          "sha256": "d4eafc4044d7732015afcdba9661d3b4a0a08c9a0189b07ab38274ed9c4a80c9",
+          "replacement": "disabled-es-module"
+        },
+        "assets/ipa-legacy-BkA7NGhd.js": {
+          "sha256": "2acea9ee503ece07478e92577a392317f5cc48a5d7cea07dc9b8be8f5314091f",
+          "replacement": "disabled-system-module"
+        },
+        "assets/plist-legacy-DZ61eYMb.js": {
+          "sha256": "5925a1db52b2fa1df1b927365ce4245fa6ad5cbf2857b9a0e1b464109d17d201",
+          "replacement": "disabled-system-module"
+        },
+        "assets/plist-tbwj0ckW.js": {
+          "sha256": "97e05f6a0003bfc1ca9cc39f5c2f205fc0116fab300510a2c7bc26ac04f5d0a7",
+          "replacement": "disabled-es-module"
+        }
+      }
+    }
   },
   "mobile_wrapper": {
     "repository": "https://github.com/OpenListTeam/OpenList-Mobile.git",

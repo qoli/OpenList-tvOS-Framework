@@ -24,6 +24,10 @@ and SHA-256 are recorded in sources.lock.json and generated provenance.
 
 At build time the project also obtains the matching OpenList-Frontend release
 asset and the netbird gomobile tvOS fork specified by sources.lock.json.
+The verified frontend asset is transformed before embedding to disable its
+IPA/TIPA and plist app-installation modules, which are outside this tvOS
+framework's supported feature set. The locked sanitizer and affected source
+file digests are recorded in sources.lock.json and generated provenance.
 Neither OpenList core, frontend release assets nor generated binaries are
 tracked or published by this repository at this stage.
 

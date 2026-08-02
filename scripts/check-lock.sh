@@ -41,6 +41,18 @@ core_patch_sha=$(require_string '.openlist_core.patch_sha256' 'openlist_core.pat
 [[ $(require_string '.frontend.url' 'frontend.url') == "https://github.com/OpenListTeam/OpenList-Frontend/releases/download/v4.2.3/openlist-frontend-dist-v4.2.3.tar.gz" ]] || fail "unexpected frontend URL"
 frontend_sha=$(require_string '.frontend.sha256' 'frontend.sha256')
 [[ $frontend_sha == "9cb7683c221376194bc8a299d4d091c882348c3b314dd66acf71278189ee8889" ]] || fail "unexpected frontend SHA-256"
+frontend_sanitization_script=$(require_string '.frontend.sanitization.script' 'frontend.sanitization.script')
+frontend_sanitization_script_sha=$(require_string '.frontend.sanitization.script_sha256' 'frontend.sanitization.script_sha256')
+[[ $frontend_sanitization_script == "scripts/sanitize-frontend.sh" ]] || fail "unexpected frontend sanitization script"
+[[ $frontend_sanitization_script_sha != "PENDING" ]] || fail "missing frontend sanitization script digest"
+[[ -f "$root_dir/$frontend_sanitization_script" ]] || fail "frontend sanitization script is missing"
+[[ $(shasum -a 256 "$root_dir/$frontend_sanitization_script" | awk '{print $1}') == "$frontend_sanitization_script_sha" ]] || fail "frontend sanitization script digest mismatch"
+[[ $(jq -er '.frontend.sanitization.files | length' "$lock_file") == "4" ]] || fail "unexpected frontend sanitization file count"
+while IFS=$'\t' read -r relative_path expected_sha replacement; do
+  [[ $relative_path == assets/* && $relative_path != *../* ]] || fail "invalid frontend sanitization path: $relative_path"
+  [[ $expected_sha =~ ^[0-9a-f]{64}$ ]] || fail "invalid frontend installer module digest: $relative_path"
+  [[ $replacement == "disabled-es-module" || $replacement == "disabled-system-module" ]] || fail "invalid frontend replacement contract: $relative_path"
+done < <(jq -r '.frontend.sanitization.files | to_entries[] | "\(.key)\t\(.value.sha256)\t\(.value.replacement)"' "$lock_file")
 
 [[ $(require_string '.mobile_wrapper.repository' 'mobile_wrapper.repository') == "https://github.com/OpenListTeam/OpenList-Mobile.git" ]] || fail "unexpected wrapper repository"
 [[ $(require_string '.mobile_wrapper.commit' 'mobile_wrapper.commit') == "04f7dbbcd03dbf440750c9a7cb83c12b26a338f2" ]] || fail "unexpected wrapper commit"

@@ -41,6 +41,8 @@ for target in "device:$device_id:arm64-apple-tvos${minimum_tvos}:appletvos:TVOS"
   binary="$framework_dir/Openlistlib"
   module_map="$framework_dir/Modules/module.modulemap"
   [[ -f "$binary" ]] || verify_fail "$name binary is missing: $binary"
+  "$root_dir/scripts/verify-frontend-compliance.sh" "$binary" ||
+    verify_fail "$name binary contains a forbidden app-installation literal"
   [[ -f "$module_map" ]] || verify_fail "$name module map is missing: $module_map"
   [[ -d "$framework_dir/Headers" ]] || verify_fail "$name public headers are missing"
   "$root_dir/scripts/verify-module-map-name.sh" "$module_map" || verify_fail "$name module map does not declare the exact Openlistlib module"

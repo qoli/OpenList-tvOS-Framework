@@ -21,7 +21,9 @@ resolver 設定誤當成可直接連線的 DNS server。
 - Core：OpenList `v4.2.3` / `a92d59d35c6c24930fba95a24e10d949480efe67`。
   此 pin 會套用一份 SHA-256 鎖定的小型 patch，只移除首次建立管理員時將
   明文初始密碼寫到 stdout 的行為；其餘 bootstrap 行為不變。
-- Frontend：OpenList-Frontend `v4.2.3` full asset，並驗證 SHA-256。
+- Frontend：OpenList-Frontend `v4.2.3` full asset，先驗證原始 release SHA-256，
+  再依鎖定檔名與逐檔 SHA-256 停用 IPA／TIPA／plist app installer modules。
+  sanitizer 內容本身亦受 SHA-256 鎖定；任何 frontend 漂移均直接失敗。
 - Wrapper：從 OpenList-Mobile `04f7dbbcd03dbf440750c9a7cb83c12b26a338f2`
   衍生的 `Openlistlib` Go package。
 - tvOS binder：netbird gomobile fork
@@ -82,10 +84,13 @@ XCFramework 根目錄內的相對路徑排序，再為每個檔案記錄 SHA-256
 
 ### 流程與失敗處理
 
-`run-qualification.sh` 依序驗證 lock、materialize 固定來源、安裝私有 toolchain、
+`run-qualification.sh` 依序驗證 lock、materialize 固定來源、套用受鎖定的 frontend
+合規清洗、安裝私有 toolchain、
 執行 wrapper Go contract tests、以 `mobile` bind，然後檢查 XCFramework 的
 platforms、最低 tvOS 版本、架構、module map、`libresolv` linkage 與 public
-headers；最後實際連結 SwiftUI tvOS Simulator smoke app。
+headers。兩個 framework slice 亦會直接掃描並拒絕 `itms-services://`、
+`apple-magnifier://install` 與 `action=download-manifest`；最後實際連結 SwiftUI
+tvOS Simulator smoke app。
 
 ```sh
 ./scripts/run-qualification.sh
@@ -104,6 +109,17 @@ gomobile 生成的精確 local replacements。
 若任何 pin、digest、工具版本、module metadata 或 tvOS slice 不符合契約，命令會
 以非零狀態結束；它不會切換版本、重試其他來源、呼叫 `gomobile init`，或產生看似
 有效的替代產物。
+
+### Frontend App Store compliance
+
+上游 full frontend 的 IPA／TIPA 與 plist preview modules 原本會產生 app
+installation URL。這些能力不屬於 tvOS framework 契約；materialization 會在 Go
+`embed` 前，僅於四個鎖定 module 的原始 SHA-256 完全相符時將其替換成無操作
+module。這不是字串混淆：原安裝 UI 與 URL 生成邏輯不會進入 framework。
+
+`scripts/verify-frontend-compliance.sh` 同時用於 materialized frontend 與最終兩個
+XCFramework slices。升級 frontend 時若檔名或內容改變，必須重新審核 installer
+surface 並明確更新 `sources.lock.json`；構建不得跳過、模糊匹配或沿用舊清洗結果。
 
 ## Wrapper lifecycle contract
 

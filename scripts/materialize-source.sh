@@ -56,6 +56,7 @@ rm -rf "$staging_dir/public/dist"
 mkdir -p "$staging_dir/public/dist"
 tar -xzf "$frontend_archive" -C "$staging_dir/public/dist"
 find "$staging_dir/public/dist" -type f -print -quit | grep -q . || fail "frontend archive extracted no files"
+"$root_dir/scripts/sanitize-frontend.sh" "$staging_dir/public/dist"
 
 cp -R "$root_dir/wrapper/openlistlib" "$staging_dir/openlistlib"
 [[ -f "$staging_dir/openlistlib/server.go" ]] || fail "wrapper copy is incomplete"
