@@ -118,11 +118,24 @@ gomobile 生成的精確 local replacements。
   username/password，保留 2FA、其他 users、storages 與 settings；username collision
   明確失敗且不得部分更新。
 - `ForceDBSync()`：對已初始化的 SQLite database 執行 WAL checkpoint。
+- `ExportPersistenceState()`：輸出 canonical、versioned 的 logical state；V1 包含
+  唯一管理員身分與 credential state、storages、metas，以及相對於目前 OpenList
+  defaults 的 setting overrides。SQLite IDs、runtime token、version、index progress、
+  search index 與 task queue 不在契約內。
+- `ImportPersistenceState(state)`：只允許在 `Init` 成功且所有 endpoints 尚未啟動時
+  呼叫；先嚴格驗證 schema、record identity、payload 與 content digest，再以單一
+  SQLite transaction 取代 V1 logical state。缺少管理員、未知 record/setting、digest
+  不符或 trailing JSON 均明確失敗。
+- `CurrentPersistenceRevision()` 與 `Event.OnPersistenceChanged(revision)`：提供
+  process-local invalidation signal；revision 不是衝突判定依據，authoritative identity
+  是 export 的 `content_digest`。
 - `Init()` 會在讀取 OpenList config 前，重定位因 tvOS data-container UUID
   更換而失效的 sandbox 內部檔案路徑；外部自訂路徑及非路徑設定不會被改寫。
 
 `Init` 每個 process 只能成功一次。上述必要狀態缺失、呼叫順序錯誤或資料庫操作
 失敗均回傳 error；wrapper 不會改用其他 listener、token 或 credential 實作。
+Framework 不認識 CloudKit，也不決定同步或衝突政策；consumer 只能把每筆 payload
+視為 opaque bytes，避免把 OpenList 的 SQLite schema 變成跨版本 public contract。
 
 建置失敗時，先閱讀 `artifacts/build.log`；修正本機前置條件或網路問題後，直接重跑
 相同命令。不要手動修改 `.build/`、`.toolchain/` 或 `artifacts/` 內的中間檔案；它們

@@ -31,6 +31,7 @@ type Event interface {
 	OnStartError(target string, err string)
 	OnShutdown(target string)
 	OnProcessExit(code int)
+	OnPersistenceChanged(revision int64)
 }
 
 var startFailedHookUUID string
@@ -96,6 +97,7 @@ func Init(event Event, callback LogCallback) (resultErr error) {
 
 	bootstrap.Init()
 	initialized = true
+	installPersistenceChangeTracking(event)
 	startFailedHookUUID = bootstrap.RegisterEndpointStartFailedHook(event.OnStartError)
 	shutdownHookUUID = bootstrap.RegisterEndpointShutdownHook(event.OnShutdown)
 

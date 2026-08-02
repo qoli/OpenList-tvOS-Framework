@@ -21,6 +21,7 @@ type contractEvent struct{}
 func (contractEvent) OnStartError(string, string) {}
 func (contractEvent) OnShutdown(string)           {}
 func (contractEvent) OnProcessExit(int)           {}
+func (contractEvent) OnPersistenceChanged(int64)  {}
 
 type contractLogCallback struct{}
 

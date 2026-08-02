@@ -303,6 +303,8 @@ private final class EventSink: NSObject, OpenlistlibEventProtocol {
     func onStartError(_ target: String?, err: String?) {
         startErrorHandler?(target, err)
     }
+
+    func onPersistenceChanged(_ revision: Int64) {}
 }
 
 private final class LogSink: NSObject, OpenlistlibLogCallbackProtocol {

@@ -23,8 +23,10 @@
       "openlistlib/dns.go": "c4ce8e202e6413c3c5abc1315bd6f063ff1d489f6990661671e969a91401d202",
       "openlistlib/dns_test.go": "4697256a34bcec2af93bbc39bdd80b35defaec4148f4fe65340ed35f9290047d",
       "openlistlib/settings.go": "fd6506a31bd03f5abd717840553b94ddfa9d389904753dfce36839c7fbe6445a",
-      "openlistlib/server.go": "5642b23084948756d6a84d8353f19d361ccef38fdc8357cc018f95a185e71b99",
-      "openlistlib/wrapper_contract_test.go": "e88ad4fb7ea1f0f7def5319471daa9dbf7679123d597f9e0713afc4d9d88ffdb",
+      "openlistlib/server.go": "7ce3128d810863a4126f31e2a0094aeabd4bf72da724ca536a1837ebfd4913e7",
+      "openlistlib/persistence.go": "1a8afc4eb750a026700dc90ed9964617cdb783b57988e1d0ac85a05d3f4420b4",
+      "openlistlib/persistence_test.go": "22d51fa11d0e91e6dfc0fe39e147741368059e0771c78ad9d4f0b5eca048be08",
+      "openlistlib/wrapper_contract_test.go": "05939b5bc0267f25561f168cf83fb1cfeb9078690336c19849cde978f0380859",
       "openlistlib/internal/log.go": "7e039e8461bf8647a061e4c00df1acad5d84bb1fc67d1b5950b3a4a4d8ea6ae1"
     }
   },
