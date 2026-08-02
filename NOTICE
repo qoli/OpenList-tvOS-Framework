@@ -17,17 +17,19 @@ It is used with OpenList:
   https://github.com/OpenListTeam/OpenList
   v4.2.3 / a92d59d35c6c24930fba95a24e10d949480efe67
 
-The locked build applies
-patches/openlist-core-suppress-initial-admin-password.patch solely to suppress
-plaintext initial administrator password output on stdout. The patch identity
-and SHA-256 are recorded in sources.lock.json and generated provenance.
+The locked build applies two core patches: one suppresses plaintext initial
+administrator password output on stdout; the other removes the
+GET /i/:link_name application-installation manifest route and its plist
+generator. Both patch identities and SHA-256 values are recorded in
+sources.lock.json and generated provenance.
 
 At build time the project also obtains the matching OpenList-Frontend release
 asset and the netbird gomobile tvOS fork specified by sources.lock.json.
-The verified frontend asset is transformed before embedding to disable its
-IPA/TIPA and plist app-installation modules, which are outside this tvOS
-framework's supported feature set. The locked sanitizer and affected source
-file digests are recorded in sources.lock.json and generated provenance.
+The verified frontend asset is transformed before embedding to delete its
+IPA/TIPA and plist app-installation preview chunks and remove TrollStore
+installation labels, which are outside this tvOS framework's supported feature
+set. The locked sanitizer and affected source file digests are recorded in
+sources.lock.json and generated provenance.
 Neither OpenList core, frontend release assets nor generated binaries are
 tracked or published by this repository at this stage.
 

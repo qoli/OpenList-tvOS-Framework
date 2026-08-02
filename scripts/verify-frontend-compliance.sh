@@ -13,9 +13,13 @@ compliance_fail() {
 command -v rg >/dev/null 2>&1 || compliance_fail "required command is unavailable: rg"
 
 for forbidden_literal in \
-  'itms-services://' \
-  'apple-magnifier://install' \
-  'action=download-manifest'
+  'itms-services' \
+  'apple-magnifier' \
+  'download-manifest' \
+  'TrollStore' \
+  '/i/:link_name' \
+  'software-package' \
+  'org.oplist.'
 do
   set +e
   LC_ALL=C rg --text --ignore-case --fixed-strings --quiet -- "$forbidden_literal" "$target"

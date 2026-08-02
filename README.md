@@ -19,10 +19,12 @@ resolver 設定誤當成可直接連線的 DNS server。
 ## 固定來源契約
 
 - Core：OpenList `v4.2.3` / `a92d59d35c6c24930fba95a24e10d949480efe67`。
-  此 pin 會套用一份 SHA-256 鎖定的小型 patch，只移除首次建立管理員時將
-  明文初始密碼寫到 stdout 的行為；其餘 bootstrap 行為不變。
+  此 pin 會套用兩份 SHA-256 鎖定的小型 patches：移除首次建立管理員時將
+  明文初始密碼寫到 stdout 的行為，以及完整移除 `GET /i/:link_name` app
+  installation manifest route 與 plist generator。
 - Frontend：OpenList-Frontend `v4.2.3` full asset，先驗證原始 release SHA-256，
-  再依鎖定檔名與逐檔 SHA-256 停用 IPA／TIPA／plist app installer modules。
+  再依鎖定檔名與逐檔 SHA-256 刪除 IPA／TIPA／plist app installer preview
+  chunks，並移除語言資產中的 TrollStore installation labels。
   sanitizer 內容本身亦受 SHA-256 鎖定；任何 frontend 漂移均直接失敗。
 - Wrapper：從 OpenList-Mobile `04f7dbbcd03dbf440750c9a7cb83c12b26a338f2`
   衍生的 `Openlistlib` Go package。
@@ -88,9 +90,9 @@ XCFramework 根目錄內的相對路徑排序，再為每個檔案記錄 SHA-256
 合規清洗、安裝私有 toolchain、
 執行 wrapper Go contract tests、以 `mobile` bind，然後檢查 XCFramework 的
 platforms、最低 tvOS 版本、架構、module map、`libresolv` linkage 與 public
-headers。兩個 framework slice 亦會直接掃描並拒絕 `itms-services://`、
-`apple-magnifier://install` 與 `action=download-manifest`；最後實際連結 SwiftUI
-tvOS Simulator smoke app。
+headers。兩個 framework binary slices 會各自直接掃描並拒絕 `itms-services`、
+`apple-magnifier`、`download-manifest`、`TrollStore`、`/i/:link_name`、
+`software-package` 與 `org.oplist.`；最後實際連結 SwiftUI tvOS Simulator smoke app。
 
 ```sh
 ./scripts/run-qualification.sh
@@ -114,12 +116,19 @@ gomobile 生成的精確 local replacements。
 
 上游 full frontend 的 IPA／TIPA 與 plist preview modules 原本會產生 app
 installation URL。這些能力不屬於 tvOS framework 契約；materialization 會在 Go
-`embed` 前，僅於四個鎖定 module 的原始 SHA-256 完全相符時將其替換成無操作
-module。這不是字串混淆：原安裝 UI 與 URL 生成邏輯不會進入 framework。
+`embed` 前，僅於 10 個鎖定資產的原始 SHA-256 完全相符時刪除四個 installer
+preview chunks，並移除六個語言資產中的 TrollStore installation labels。它不保留
+無操作 preview module，也不以字串混淆掩蓋原功能。
+
+上游 core 的 `GET /i/:link_name` route 與 software-package plist generator 亦在
+compile 前由獨立受鎖定 patch 刪除。materialization 會直接驗證 route registration、
+handler 及 manifest markers 已不存在，否則停止建置。
 
 `scripts/verify-frontend-compliance.sh` 同時用於 materialized frontend 與最終兩個
-XCFramework slices。升級 frontend 時若檔名或內容改變，必須重新審核 installer
-surface 並明確更新 `sources.lock.json`；構建不得跳過、模糊匹配或沿用舊清洗結果。
+XCFramework binary slices。升級 core 或 frontend 時若檔名、route 或內容改變，必須
+重新審核完整 installer surface 並明確更新 `sources.lock.json`；構建不得跳過、
+模糊匹配或沿用舊清洗結果。Syncnext 的正式 release flow 另在 `build_app` 後、任何
+upload 前掃描最終輸出的 IPA；framework qualification 不能取代最終 IPA gate。
 
 ## Wrapper lifecycle contract
 

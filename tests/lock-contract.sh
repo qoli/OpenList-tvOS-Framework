@@ -40,7 +40,7 @@ fi
 grep -q 'wrapper digest mismatch' "$temporary_dir/output"
 
 invalid_core_patch_lock="$temporary_dir/invalid-core-patch-lock.json"
-jq '.openlist_core.patch_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"' "$root_dir/sources.lock.json" > "$invalid_core_patch_lock"
+jq '.openlist_core.patches[1].sha256 = "0000000000000000000000000000000000000000000000000000000000000000"' "$root_dir/sources.lock.json" > "$invalid_core_patch_lock"
 if OPENLIST_TVOS_LOCK_FILE="$invalid_core_patch_lock" "$root_dir/scripts/check-lock.sh" >"$temporary_dir/output" 2>&1; then
   printf 'expected lock validation to reject an OpenList core patch digest mismatch\n' >&2
   exit 1
@@ -72,6 +72,11 @@ fi
 
 if grep '^+' "$root_dir/patches/openlist-core-suppress-initial-admin-password.patch" | grep -E 'fmt\.Printf\(.*adminPassword|initial password is' >/dev/null; then
   printf 'locked OpenList core patch must suppress initial admin password output\n' >&2
+  exit 1
+fi
+
+if grep '^+' "$root_dir/patches/openlist-core-remove-app-installation-endpoint.patch" | grep -E '/i/:link_name|func Plist|software-package' >/dev/null; then
+  printf 'locked OpenList core patch must not add an app-installation endpoint\n' >&2
   exit 1
 fi
 

@@ -18,19 +18,21 @@ mobile wrapper invokes `bootstrap` directly instead of the normal `cmd`
 entrypoint. It does not preserve the legacy outbound-IP helper or its
 `localhost` fallback.
 
-The locked core patch at
-`patches/openlist-core-suppress-initial-admin-password.patch` removes only the
-upstream bootstrap statement that prints the generated or configured initial
-administrator password to stdout. Its path and SHA-256 are part of the source
-lock and the generated provenance. Materialization fails if the patch does not
-apply exactly to the pinned core commit.
+The locked core patches remove the upstream bootstrap statement that prints the
+generated or configured initial administrator password to stdout, and remove
+the `GET /i/:link_name` application-installation manifest route together with
+its software-package plist generator. Their paths, purposes and SHA-256 values
+are part of the source lock and generated provenance. Materialization fails if
+either patch does not apply exactly to the pinned core commit.
 
 The complete locked frontend release archive is verified before extraction.
-Materialization then disables the four SHA-256-pinned IPA/TIPA and plist
-installer modules before OpenList embeds the frontend. The sanitizer identity
-is part of the source lock, and both produced framework slices are scanned for
-the prohibited installation URL literals. This tvOS-specific transformation
-does not modify unrelated OpenList frontend behavior.
+Materialization then deletes the four SHA-256-pinned IPA/TIPA and plist
+installer preview chunks and removes TrollStore installation labels from six
+SHA-256-pinned locale chunks before OpenList embeds the frontend. The sanitizer
+identity is part of the source lock. Both produced framework binary slices are
+independently scanned for all prohibited installation schemes, labels, route
+and manifest markers. This tvOS-specific transformation does not modify
+unrelated OpenList frontend behavior.
 
 Every produced XCFramework records these pins plus Go, Xcode and SDK versions.
 A failed or unverified dependency qualification fails the build; no substitute

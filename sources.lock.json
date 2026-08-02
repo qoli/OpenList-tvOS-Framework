@@ -4,8 +4,18 @@
     "repository": "https://github.com/OpenListTeam/OpenList.git",
     "tag": "v4.2.3",
     "commit": "a92d59d35c6c24930fba95a24e10d949480efe67",
-    "patch": "patches/openlist-core-suppress-initial-admin-password.patch",
-    "patch_sha256": "76e731b5e583eacbc91b52b25444efcc340672156891ad962d5dc7c25449e27e"
+    "patches": [
+      {
+        "path": "patches/openlist-core-suppress-initial-admin-password.patch",
+        "sha256": "76e731b5e583eacbc91b52b25444efcc340672156891ad962d5dc7c25449e27e",
+        "purpose": "suppress-initial-admin-password-output"
+      },
+      {
+        "path": "patches/openlist-core-remove-app-installation-endpoint.patch",
+        "sha256": "cc0b1fb4fde1e7727949dcdba4f0a32a3fadb2a2508ea9af8dd29e365b0249f0",
+        "purpose": "remove-app-installation-manifest-endpoint"
+      }
+    ]
   },
   "frontend": {
     "release_tag": "v4.2.3",
@@ -14,23 +24,47 @@
     "sha256": "9cb7683c221376194bc8a299d4d091c882348c3b314dd66acf71278189ee8889",
     "sanitization": {
       "script": "scripts/sanitize-frontend.sh",
-      "script_sha256": "a01d0a0d6887ad62747cd857a02af2d68138d397efbe3a3566f27b7afbb10d2e",
+      "script_sha256": "613782e65c7a49e738f68cbdc3d4acf5f058dfc623bfdbbac7388ce7592c5dba",
       "files": {
         "assets/ipa-BoANZivh.js": {
           "sha256": "d4eafc4044d7732015afcdba9661d3b4a0a08c9a0189b07ab38274ed9c4a80c9",
-          "replacement": "disabled-es-module"
+          "action": "remove-installer-preview"
         },
         "assets/ipa-legacy-BkA7NGhd.js": {
           "sha256": "2acea9ee503ece07478e92577a392317f5cc48a5d7cea07dc9b8be8f5314091f",
-          "replacement": "disabled-system-module"
+          "action": "remove-installer-preview"
         },
         "assets/plist-legacy-DZ61eYMb.js": {
           "sha256": "5925a1db52b2fa1df1b927365ce4245fa6ad5cbf2857b9a0e1b464109d17d201",
-          "replacement": "disabled-system-module"
+          "action": "remove-installer-preview"
         },
         "assets/plist-tbwj0ckW.js": {
           "sha256": "97e05f6a0003bfc1ca9cc39f5c2f205fc0116fab300510a2c7bc26ac04f5d0a7",
-          "replacement": "disabled-es-module"
+          "action": "remove-installer-preview"
+        },
+        "assets/entry-legacy-Cs0m1zaH.js": {
+          "sha256": "aee10863639af2327af5971469008d4b16c1a595d01e58c178687c8e2a4b0269",
+          "action": "remove-trollstore-label"
+        },
+        "assets/entry-legacy-ClgYhxic.js": {
+          "sha256": "83046fea02d913f6bce1dbc5a38910632a2643ac252193f2d9c9d0521f8011a0",
+          "action": "remove-trollstore-label"
+        },
+        "assets/entry-BmlUtjMc.js": {
+          "sha256": "73122759718ef066fcbcdba026c834bafe9ad8783e68a0aa70f82ef316c9348e",
+          "action": "remove-trollstore-label"
+        },
+        "assets/entry-legacy-BCiKUOi-.js": {
+          "sha256": "dbb71a516580f63a4d0e7f70f6016c33072dec87f8bd882d44883bffa45b8b90",
+          "action": "remove-trollstore-label"
+        },
+        "assets/entry-BOnpFSDE.js": {
+          "sha256": "8bd800d51b68fbb69d60f341a1c853f434454d8315f1ed5466a98e4d5a559c8f",
+          "action": "remove-trollstore-label"
+        },
+        "assets/entry-BKjzYti0.js": {
+          "sha256": "ca2a607918c38a446e0d594a51ca39761b191ee7db3bf20c0e3bd93a0c95c88b",
+          "action": "remove-trollstore-label"
         }
       }
     }
